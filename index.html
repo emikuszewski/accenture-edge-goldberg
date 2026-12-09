@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Accenture Edge × Google Business Group — The Greater Than Machine</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="./styles.css" />
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js",
+        "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"
+      }
+    }
+  </script>
+</head>
+<body>
+  <!-- Full-bleed WebGL Cinema Viewport -->
+  <div id="viewport">
+    <canvas id="cinema-canvas"></canvas>
+    <div class="vignette"></div>
+    <div class="letterbox-bar top"></div>
+    <div class="letterbox-bar bottom"></div>
+  </div>
+
+  <!-- Top Accenture RAD Sticky Header -->
+  <header class="rad-topbar" id="rad-topbar">
+    <div class="brand-lockup">
+      <svg class="chevron-mark" viewBox="0 0 28 28" width="22" height="22" aria-hidden="true">
+        <path d="M4 3L24 14L4 25V19.6L14.5 14L4 8.4V3Z" fill="#A100FF"/>
+      </svg>
+      <span class="brand-accenture">accenture</span>
+      <span class="brand-edge">edge</span>
+      <span class="brand-divider">|</span>
+      <span class="brand-gcp">Google Business Group</span>
+    </div>
+
+    <div class="telemetry-strip">
+      <span class="telemetry-pill"><span class="pulse-dot"></span><span id="sim-hz">1,000 Hz</span> PHYSICS</span>
+      <span class="telemetry-sep">/</span>
+      <span class="telemetry-pill">STEP <span id="sim-steps">000,000</span></span>
+      <span class="telemetry-sep">/</span>
+      <span class="telemetry-pill">TIME <span id="sim-time">00:00.0</span></span>
+      <span class="telemetry-sep">/</span>
+      <span class="telemetry-pill">STAGE <span id="sim-stage-num">01</span>/07</span>
+    </div>
+
+    <div class="top-actions">
+      <button class="rad-btn-ghost" id="btn-camera" title="Toggle Director Camera / Free Orbit (C)">
+        <span class="btn-label">CAM: DIRECTOR</span>
+      </button>
+      <button class="rad-btn-ghost" id="btn-hud" title="Toggle HUD (H)">
+        <span class="btn-label">HUD: ON</span>
+      </button>
+      <button class="rad-btn-ghost" id="btn-loop" title="Toggle Seamless Keynote Loop Mode (L)">
+        <span class="btn-label">LOOP: OFF</span>
+      </button>
+      <button class="rad-btn-primary" id="btn-record" title="Record Clean-Feed 60fps WebM Video">
+        <span class="rec-dot"></span>
+        <span class="btn-label">RECORD</span>
+      </button>
+    </div>
+  </header>
+
+  <!-- Bottom Timeline Scrubber & Stage Navigator -->
+  <nav class="timeline-dock" id="timeline-dock">
+    <div class="playback-controls">
+      <button class="icon-btn" id="btn-play" title="Play / Pause (Space)" aria-label="Play or Pause">
+        <svg id="icon-play" viewBox="0 0 20 20" width="16" height="16"><path d="M5 3.5L16.5 10L5 16.5V3.5Z" fill="currentColor"/></svg>
+        <svg id="icon-pause" viewBox="0 0 20 20" width="16" height="16" style="display:none"><rect x="4" y="3.5" width="4" height="13" fill="currentColor"/><rect x="12" y="3.5" width="4" height="13" fill="currentColor"/></svg>
+      </button>
+      <button class="icon-btn" id="btn-restart" title="Restart Chain Reaction (R)" aria-label="Restart">
+        <svg viewBox="0 0 20 20" width="16" height="16"><path d="M10 3.5A6.5 6.5 0 1 1 4.1 12.8l1.8-.85A4.5 4.5 0 1 0 10 5.5V8L6 4.5 10 1v2.5z" fill="currentColor"/></svg>
+      </button>
+    </div>
+
+    <div class="stage-track" id="stage-track">
+      <div class="progress-rail">
+        <div class="progress-fill" id="progress-fill"></div>
+      </div>
+      <div class="stage-buttons" id="stage-buttons">
+        <button class="stage-btn active" data-stage="0"><span>01</span> Edge Launch</button>
+        <button class="stage-btn" data-stage="1"><span>02</span> Cloud Modernize</button>
+        <button class="stage-btn" data-stage="2"><span>03</span> Data Core</button>
+        <button class="stage-btn" data-stage="3"><span>04</span> Gemini Pinball</button>
+        <button class="stage-btn" data-stage="4"><span>05</span> Agentic SOC</button>
+        <button class="stage-btn" data-stage="5"><span>06</span> Industries</button>
+        <button class="stage-btn" data-stage="6"><span>07</span> Grand Reveal</button>
+      </div>
+    </div>
+  </nav>
+
+  <!-- Cinematic Intro Curtain (unlocks Web Audio cleanly on click) -->
+  <div class="intro-curtain" id="intro-curtain">
+    <div class="intro-bg-lines" aria-hidden="true">
+      <svg viewBox="0 0 1440 900" preserveAspectRatio="xMidYMid slice">
+        <circle cx="1180" cy="450" r="340" stroke="#A100FF" stroke-opacity="0.18" fill="none" stroke-width="1"/>
+        <circle cx="1180" cy="450" r="460" stroke="#7500C0" stroke-opacity="0.14" fill="none" stroke-width="1"/>
+        <circle cx="240" cy="760" r="300" stroke="#FFFFFF" stroke-opacity="0.06" fill="none" stroke-width="1"/>
+        <line x1="0" y1="220" x2="1440" y2="220" stroke="#FFFFFF" stroke-opacity="0.05" stroke-width="1"/>
+        <line x1="0" y1="680" x2="1440" y2="680" stroke="#FFFFFF" stroke-opacity="0.05" stroke-width="1"/>
+      </svg>
+    </div>
+    <div class="intro-inner">
+      <div class="intro-kicker">
+        <span class="kicker-bar"></span>
+        <span>ACCENTURE EDGE × GOOGLE CLOUD</span>
+      </div>
+      <h1 class="intro-headline">The Greater Than<br/><span class="accent-purple">Machine</span></h1>
+      <p class="intro-sub">
+        A 72-second, 1,000 Hz mechanical physics chain reaction telling the visual story of the
+        <strong>Accenture Google Business Group</strong> — from legacy modernization to agentic Gemini AI,
+        ending in an ultraviolet architectural reveal.
+      </p>
+
+      <div class="intro-stats-row">
+        <div class="intro-stat">
+          <div class="intro-stat-num">1,000 Hz</div>
+          <div class="intro-stat-label">Fixed-Step Physics</div>
+        </div>
+        <div class="intro-stat">
+          <div class="intro-stat-num">7 Acts</div>
+          <div class="intro-stat-label">Continuous Chain Reaction</div>
+        </div>
+        <div class="intro-stat">
+          <div class="intro-stat-num">2023–26</div>
+          <div class="intro-stat-label">Google Cloud Partner of the Year</div>
+        </div>
+        <div class="intro-stat">
+          <div class="intro-stat-num">#1 GCP</div>
+          <div class="intro-stat-label">Active Certifications Worldwide</div>
+        </div>
+      </div>
+
+      <div class="intro-actions">
+        <button class="rad-cta-hero" id="btn-ignite">
+          <span>IGNITE CHAIN REACTION</span>
+          <svg viewBox="0 0 20 20" width="18" height="18"><path d="M4 3L16 10L4 17V13.4L10.2 10L4 6.6V3Z" fill="currentColor"/></svg>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Clean-feed recording indicator (floats outside WebGL canvas, never captured in video!) -->
+  <button class="rec-floating-pill" id="rec-floating-pill" title="Stop Recording">
+    <span class="rec-dot"></span>
+    <span>RECORDING CLEAN FEED · CLICK TO STOP</span>
+  </button>
+
+  <!-- Keynote Seamless Fade-to-Black Curtain -->
+  <div class="fade-curtain" id="fade-curtain"></div>
+
+  <!-- Toast feedback for video recording / camera switches -->
+  <div class="toast" id="toast"></div>
+
+  <script type="module" src="./js/main.js"></script>
+</body>
+</html>
